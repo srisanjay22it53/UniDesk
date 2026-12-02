@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+
+{% block title %}{{ student.full_name }} — Student Profile{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+{% block page_subtitle %}{{ student.full_name }} ({{ student.roll_no }}) • {{ student.department }}{% endblock %}
+
+{% block content %}
+<div class="mb-3 d-flex justify-content-between align-items-center">
+  <a href="/" class="btn btn-light border btn-sm">
+    <i class="bi bi-arrow-left me-1"></i> Back to Directory
+  </a>
+  <a href="/students/edit/{{ student.id }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-pencil me-1"></i> Edit Student
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Student Info Card -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-3 text-center p-4">
+      <div class="d-flex justify-content-center mb-3">
+        {% if student.image_file != "default.png" %}
+          <img src="{{ url_for('static', filename='uploads/' + student.image_file) }}" width="92" height="92" class="rounded-circle object-fit-cover border" alt="{{ student.full_name }}" />
+        {% else %}
+          <div class="avatar-initials" style="width: 92px; height: 92px; font-size: 1.8rem;">
+            {{ student.full_name[:2].upper() }}
+          </div>
+        {% endif %}
+      </div>
+      <h5 class="fw-bold mb-1">{{ student.full_name }}</h5>
+      <div class="mb-3">
+        <span class="badge bg-light text-dark border font-monospace">{{ student.roll_no }}</span>
+        <span class="badge bg-primary-subtle text-primary">Semester {{ student.semester }}</span>
+      </div>
+      <hr />
+      <div class="text-start small">
+        <div class="mb-2">
+          <span class="text-muted d-block">Department</span>
+          <span class="fw-semibold">{{ student.department }}</span>
+        </div>
+        <div class="mb-2">
+          <span class="text-muted d-block">Email</span>
+          <span class="fw-semibold">{{ student.email or "Not provided" }}</span>
+        </div>
+        <div>
+          <span class="text-muted d-block">Phone</span>
+          <span class="fw-semibold">{{ student.phone or "Not provided" }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Summary + Courses + Attendance + Marks -->
+  <div class="col-lg-8">
+    <!-- Mini Metrics -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-4">
+        <div class="card stat-card bg-white p-3">
+          <div class="text-muted small fw-semibold">ATTENDANCE</div>
+          <h4 class="fw-bold mb-0 mt-1">{{ attendance_pct }}%</h4>
+          <small class="text-muted">{{ present_count }} / {{ total_classes }} classes</small>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card stat-card bg-white p-3">
+          <div class="text-muted small fw-semibold">AVG SCORE</div>
+          <h4 class="fw-bold mb-0 mt-1">{{ avg_marks_pct }}%</h4>
+          <small class="text-muted">{{ marks_records|length }} exam entries</small>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="card stat-card bg-white p-3">
+          <div class="text-muted small fw-semibold">COURSES</div>
+          <h4 class="fw-bold mb-0 mt-1">{{ courses|length }}</h4>
+          <small class="text-muted">Sem {{ student.semester }} curriculum</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Courses -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+      <div class="card-header bg-white py-3 fw-bold">
+        <i class="bi bi-book-fill text-primary me-2"></i>Relevant Courses
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light text-muted small">
+            <tr>
+              <th class="ps-4">CODE</th>
+              <th>COURSE NAME</th>
+              <th>DEPARTMENT</th>
+              <th class="text-end pe-4">SEMESTER</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in courses %}
+            <tr>
+              <td class="ps-4"><span class="badge bg-light text-dark border font-monospace">{{ c.course_code }}</span></td>
+              <td class="fw-semibold">{{ c.course_name }}</td>
+              <td>{{ c.department }}</td>
+              <td class="text-end pe-4"><span class="badge bg-primary-subtle text-primary">Sem {{ c.semester }}</span></td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center py-3 text-muted">No courses available.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Marks & Grades -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+      <div class="card-header bg-white py-3 fw-bold">
+        <i class="bi bi-award-fill text-primary me-2"></i>Exam Marks & Grades
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light text-muted small">
+            <tr>
+              <th class="ps-4">COURSE</th>
+              <th>EXAM</th>
+              <th>SCORE</th>
+              <th class="text-end pe-4">GRADE</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in marks_records %}
+            <tr>
+              <td class="ps-4">{{ m.course_code }} — {{ m.course_name }}</td>
+              <td>{{ m.exam_type }}</td>
+              <td><strong>{{ m.marks_obtained }}</strong> / {{ m.max_marks }} <span class="text-muted small">({{ m.percentage }}%)</span></td>
+              <td class="text-end pe-4"><span class="badge bg-success-subtle text-success">{{ m.grade }}</span></td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" class="text-center py-3 text-muted">No marks recorded for this student yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Attendance History -->
+    <div class="card border-0 shadow-sm rounded-3">
+      <div class="card-header bg-white py-3 fw-bold">
+        <i class="bi bi-calendar-check-fill text-primary me-2"></i>Attendance History
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light text-muted small">
+            <tr>
+              <th class="ps-4">DATE</th>
+              <th>COURSE</th>
+              <th class="text-end pe-4">STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in attendance_records %}
+            <tr>
+              <td class="ps-4">{{ r.attendance_date }}</td>
+              <td>{{ r.course_code }} — {{ r.course_name }}</td>
+              <td class="text-end pe-4">
+                {% if r.status == "Present" %}
+                  <span class="badge bg-success-subtle text-success">Present</span>
+                {% else %}
+                  <span class="badge bg-danger-subtle text-danger">Absent</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="3" class="text-center py-3 text-muted">No attendance logs for this student yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% set active_page = "attendance" %}
+
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance Tracker{% endblock %}
+{% block page_subtitle %}Mark daily attendance and monitor student presence{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+  <div class="card-header bg-white py-3 fw-bold">
+    <i class="bi bi-calendar-check text-primary me-2"></i>Mark Class Attendance
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Course *</label>
+          <select name="course_id" class="form-select" required>
+            {% for c in courses %}
+            <option value="{{ c.id }}">{{ c.course_code }} — {{ c.course_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Date *</label>
+          <input type="date" name="attendance_date" class="form-control" value="{{ today_date }}" required />
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Roll No</th>
+              <th>Student Name</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+            <tr>
+              <td class="font-monospace">{{ s.roll_no }}</td>
+              <td class="fw-semibold">{{ s.full_name }}</td>
+              <td>
+                <div class="btn-group" role="group">
+                  <input type="radio" class="btn-check" name="status_{{ s.id }}" id="present_{{ s.id }}" value="Present" checked />
+                  <label class="btn btn-outline-success btn-sm" for="present_{{ s.id }}">Present</label>
+
+                  <input type="radio" class="btn-check" name="status_{{ s.id }}" id="absent_{{ s.id }}" value="Absent" />
+                  <label class="btn btn-outline-danger btn-sm" for="absent_{{ s.id }}">Absent</label>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <button type="submit" class="btn btn-primary px-4">
+        <i class="bi bi-check2-all me-1"></i> Save Attendance
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+    <span class="fw-bold"><i class="bi bi-list-check text-primary me-2"></i>Attendance Log</span>
+    <span class="badge bg-primary-subtle text-primary fs-6">Overall Present: {{ avg_percentage }}%</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light text-muted small">
+        <tr>
+          <th class="ps-4">DATE</th>
+          <th>ROLL NO</th>
+          <th>STUDENT</th>
+          <th>COURSE</th>
+          <th class="text-end pe-4">STATUS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td class="ps-4">{{ r.attendance_date }}</td>
+          <td class="font-monospace">{{ r.roll_no }}</td>
+          <td class="fw-semibold">{{ r.student_name }}</td>
+          <td>{{ r.course_code }} — {{ r.course_name }}</td>
+          <td class="text-end pe-4">
+            {% if r.status == "Present" %}
+              <span class="badge bg-success-subtle text-success">Present</span>
+            {% else %}
+              <span class="badge bg-danger-subtle text-danger">Absent</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center py-4 text-muted">No attendance records logged yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

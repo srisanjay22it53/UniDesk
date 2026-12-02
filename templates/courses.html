@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% set active_page = "courses" %}
+
+{% block title %}Courses{% endblock %}
+{% block page_title %}Course Management{% endblock %}
+{% block page_subtitle %}Create and manage subjects across departments and semesters{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-3">
+      <div class="card-header bg-white py-3 fw-bold">
+        <i class="bi bi-journal-plus text-primary me-2"></i>Add New Course
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Course Code *</label>
+            <input type="text" name="course_code" class="form-control" placeholder="e.g. CS401" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Course Name *</label>
+            <input type="text" name="course_name" class="form-control" placeholder="e.g. Operating Systems" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Department *</label>
+            <select name="department" class="form-select" required>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Electronics & Comm.">Electronics & Comm.</option>
+              <option value="Mechanical Engineering">Mechanical Engineering</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Semester *</label>
+            <select name="semester" class="form-select" required>
+              {% for sem in range(1, 9) %}
+              <option value="{{ sem }}">Semester {{ sem }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-plus-circle me-1"></i> Add Course
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-3">
+      <div class="card-header bg-white py-3 fw-bold">
+        <i class="bi bi-book-fill text-primary me-2"></i>Available Courses ({{ courses|length }})
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light text-muted small">
+            <tr>
+              <th class="ps-4">CODE</th>
+              <th>COURSE NAME</th>
+              <th>DEPARTMENT</th>
+              <th>SEM</th>
+              <th class="text-end pe-4">ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in courses %}
+            <tr>
+              <td class="ps-4"><span class="badge bg-light text-dark border font-monospace">{{ c.course_code }}</span></td>
+              <td class="fw-semibold">{{ c.course_name }}</td>
+              <td>{{ c.department }}</td>
+              <td><span class="badge bg-primary-subtle text-primary">Sem {{ c.semester }}</span></td>
+              <td class="text-end pe-4">
+                <a href="/courses/delete/{{ c.id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete {{ c.course_name }}?');">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center py-4 text-muted">No courses added yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

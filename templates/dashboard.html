@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% set active_page = "dashboard" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+{% block page_subtitle %}Welcome back — here is your campus summary{% endblock %}
+
+{% block content %}
+<div class="dashboard-kpis">
+  <div class="stat-card">
+    <div class="stat-card-heading">
+      <span>Total Students</span>
+      <div class="stat-icon stat-icon-blue"><i class="bi bi-people-fill"></i></div>
+    </div>
+    <div class="stat-value">{{ total_students }}</div>
+    <div class="stat-meta"><i class="bi bi-person-check-fill"></i> Registered in the system</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-heading">
+      <span>Departments</span>
+      <div class="stat-icon stat-icon-violet"><i class="bi bi-building"></i></div>
+    </div>
+    <div class="stat-value">{{ departments_count }}</div>
+    <div class="stat-meta"><i class="bi bi-diagram-3-fill"></i> Across the student directory</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-heading">
+      <span>Active Courses</span>
+      <div class="stat-icon stat-icon-cyan"><i class="bi bi-journal-bookmark-fill"></i></div>
+    </div>
+    <div class="stat-value">{{ courses_count }}</div>
+    <div class="stat-meta"><i class="bi bi-book-half"></i> Available for scheduling</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-heading">
+      <span>Avg. Attendance</span>
+      <div class="stat-icon stat-icon-amber"><i class="bi bi-graph-up-arrow"></i></div>
+    </div>
+    <div class="stat-value">{{ avg_attendance }}<small>%</small></div>
+    <div class="stat-meta"><i class="bi bi-calendar2-check-fill"></i> Overall attendance rate</div>
+  </div>
+</div>
+
+<section class="directory-panel">
+  <div class="panel-toolbar">
+    <div>
+      <h2>Student Directory</h2>
+      <p>Search and filter registered students</p>
+    </div>
+    <a href="/students/add" class="btn btn-primary btn-register">
+      <i class="bi bi-plus-lg"></i> Register Student
+    </a>
+  </div>
+
+  <form method="GET" action="/" class="directory-filters">
+    <div class="search-field">
+      <i class="bi bi-search"></i>
+      <input type="search" name="q" placeholder="Search name, roll no, or email" value="{{ search_query }}" aria-label="Search students" />
+    </div>
+    <select name="department" class="form-select" aria-label="Department">
+      <option value="">All departments</option>
+      {% for dept in departments %}
+      <option value="{{ dept }}" {% if selected_dept == dept %}selected{% endif %}>{{ dept }}</option>
+      {% endfor %}
+    </select>
+    <select name="semester" class="form-select" aria-label="Semester">
+      <option value="">All semesters</option>
+      {% for sem in range(1, 9) %}
+      <option value="{{ sem }}" {% if selected_sem == sem|string %}selected{% endif %}>Semester {{ sem }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-filter"><i class="bi bi-sliders2"></i> Apply</button>
+    {% if search_query or selected_dept or selected_sem %}
+    <a href="/" class="btn btn-reset" title="Clear filters" aria-label="Clear filters"><i class="bi bi-arrow-clockwise"></i></a>
+    {% endif %}
+  </form>
+
+  <div class="directory-meta">
+    <span>Showing <strong>{{ students|length }}</strong> student{{ '' if students|length == 1 else 's' }}</span>
+  </div>
+
+  <div class="table-responsive directory-table">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Roll no.</th>
+          <th>Department</th>
+          <th>Semester</th>
+          <th>Contact</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>
+            <div class="student-cell">
+              {% if s.image_file != "default.png" %}
+                <img src="{{ url_for('static', filename='uploads/' + s.image_file) }}" class="avatar-circle" alt="" />
+              {% else %}
+                <div class="avatar-initials">{{ s.full_name[:1].upper() }}</div>
+              {% endif %}
+              <div>
+                <a href="/students/{{ s.id }}" class="student-name">{{ s.full_name }}</a>
+                <div class="student-email">{{ s.email or "No email" }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="roll-number">{{ s.roll_no }}</span></td>
+          <td><span class="department-name">{{ s.department }}</span></td>
+          <td><span class="semester-pill">Semester {{ s.semester }}</span></td>
+          <td><span class="contact-value">{{ s.phone or "—" }}</span></td>
+          <td>
+            <div class="row-actions">
+              <a href="/students/{{ s.id }}" class="action-button" title="View profile" aria-label="View {{ s.full_name }} profile"><i class="bi bi-eye"></i></a>
+              <a href="/students/edit/{{ s.id }}" class="action-button" title="Edit student" aria-label="Edit {{ s.full_name }}"><i class="bi bi-pencil"></i></a>
+              <a href="/students/delete/{{ s.id }}" class="action-button action-danger" title="Delete student" aria-label="Delete {{ s.full_name }}" onclick="return confirm('Delete {{ s.full_name }}?');"><i class="bi bi-trash3"></i></a>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <div class="empty-icon"><i class="bi bi-person-slash"></i></div>
+              <h3>No students found</h3>
+              <p>Try adjusting your search or filters.</p>
+              {% if search_query or selected_dept or selected_sem %}
+              <a href="/" class="btn btn-outline-primary btn-sm">Clear filters</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% set active_page = "add_student" %}
+
+{% block title %}Add Student{% endblock %}
+{% block page_title %}Register New Student{% endblock %}
+{% block page_subtitle %}Enter academic, contact, and profile photo details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-3">
+      <div class="card-header bg-white py-3 fw-bold">
+        <i class="bi bi-person-badge text-primary me-2"></i>Student Registration Form
+      </div>
+      <div class="card-body p-4">
+        <form method="POST" enctype="multipart/form-data" novalidate id="studentForm">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Roll Number *</label>
+              <input type="text" name="roll_no" class="form-control {% if errors.roll_no %}is-invalid{% endif %}" placeholder="e.g. CS202601" minlength="3" maxlength="20" value="{{ form_data.get('roll_no', '') }}" required />
+              <div class="invalid-feedback">{{ errors.get('roll_no', 'Enter a roll number.') }}</div>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Full Name *</label>
+              <input type="text" name="full_name" class="form-control {% if errors.full_name %}is-invalid{% endif %}" placeholder="e.g. Priya Nair" minlength="2" maxlength="80" pattern="[A-Za-z][A-Za-z .'\-]*" value="{{ form_data.get('full_name', '') }}" required />
+              <div class="invalid-feedback">{{ errors.get('full_name', 'Enter the student full name.') }}</div>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Department *</label>
+              <select name="department" class="form-select {% if errors.department %}is-invalid{% endif %}" required>
+                {% for dept in ["Computer Science", "Information Technology", "Electronics & Comm.", "Mechanical Engineering"] %}
+                <option value="{{ dept }}" {% if form_data.get('department', 'Computer Science') == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback">{{ errors.get('department', 'Select a department.') }}</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Semester *</label>
+              <select name="semester" class="form-select {% if errors.semester %}is-invalid{% endif %}" required>
+                {% for sem in range(1, 9) %}
+                <option value="{{ sem }}" {% if form_data.get('semester', '1')|string == sem|string %}selected{% endif %}>Semester {{ sem }}</option>
+                {% endfor %}
+              </select>
+              <div class="invalid-feedback">{{ errors.get('semester', 'Select a semester.') }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Email Address</label>
+              <input type="email" name="email" class="form-control {% if errors.email %}is-invalid{% endif %}" maxlength="120" placeholder="student@college.edu" value="{{ form_data.get('email', '') }}" />
+              <div class="invalid-feedback">{{ errors.get('email', 'Enter a valid email address.') }}</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Phone Number</label>
+              <input type="tel" name="phone" class="form-control {% if errors.phone %}is-invalid{% endif %}" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="9876543210" value="{{ form_data.get('phone', '') }}" />
+              <div class="invalid-feedback">{{ errors.get('phone', 'Phone number must contain exactly 10 digits.') }}</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Profile Image</label>
+              <input type="file" name="image" accept=".png,.jpg,.jpeg,.gif,.webp" class="form-control {% if errors.image %}is-invalid{% endif %}" />
+              <div class="form-text" id="imageHelp">PNG, JPG, GIF, or WEBP up to 2 MB.</div>
+              <div class="invalid-feedback">{{ errors.get('image', 'Choose a valid profile image.') }}</div>
+            </div>
+          </div>
+          <hr class="my-4" />
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/" class="btn btn-light border px-4">Cancel</a>
+            <button type="submit" class="btn btn-primary px-4" id="saveStudent">
+              <i class="bi bi-check2-circle me-1"></i> Save Student
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const form = document.getElementById("studentForm");
+  const phone = form.elements.phone;
+  phone.addEventListener("input", () => {
+    phone.value = phone.value.replace(/\D/g, "").slice(0, 10);
+  });
+
+  const image = form.elements.image;
+  image.addEventListener("change", () => {
+    const file = image.files[0];
+    if (!file) return;
+    const allowed = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      image.setCustomValidity("Choose a PNG, JPG, GIF, or WEBP image.");
+    } else if (file.size > 2 * 1024 * 1024) {
+      image.setCustomValidity("Profile image must be 2 MB or smaller.");
+    } else {
+      image.setCustomValidity("");
+      document.getElementById("imageHelp").textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+    }
+  });
+
+  form.addEventListener("submit", (event) => {
+    form.querySelectorAll("[name]").forEach((field) => field.classList.remove("is-invalid"));
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      event.stopPropagation();
+      form.querySelectorAll(":invalid").forEach((field) => {
+        field.classList.add("is-invalid");
+        const feedback = field.parentElement.querySelector(".invalid-feedback");
+        if (feedback && field.validity.valueMissing) feedback.textContent = "This field is required.";
+      });
+    }
+  });
+})();
+</script>
+{% endblock %}
